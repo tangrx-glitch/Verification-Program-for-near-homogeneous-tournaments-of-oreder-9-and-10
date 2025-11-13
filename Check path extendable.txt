@@ -1,0 +1,490 @@
+#include <fstream>
+#include <iostream>
+#include <vector>
+#include <array>
+#include <algorithm>
+
+using P2 = std::array<int, 2>;
+using VEC2 = std::vector<P2>;
+using P3 = std::array<int, 3>;
+using VEC3 = std::vector<P3>;
+using P4 = std::array<int, 4>;
+using VEC4 = std::vector<P4>;
+using P5 = std::array<int, 5>;
+using VEC5 = std::vector<P5>;
+using P6 = std::array<int, 6>;
+using VEC6 = std::vector<P6>;
+using P7 = std::array<int, 7>;
+using VEC7 = std::vector<P7>;
+using P8 = std::array<int, 8>;
+using VEC8 = std::vector<P8>;
+using P9 = std::array<int, 9>;
+using VEC9 = std::vector<P9>;
+using P10 = std::array<int, 10>;
+using VEC10 = std::vector<P10>;
+
+#define SHOWGRAPH
+for(int i=0; i<10; ++i)
+{
+    for(int j=0; j<10; ++j)
+    {
+        std::cout << mat[i][j] << " ";
+    }
+    std::cout << std::endl;
+}
+
+#define SHOWPATH(path)
+for(auto& p : path)
+{
+    std::cout << p << " ";
+}
+std::cout << std::endl;
+
+#define SHOWVEC(VEC)
+for(auto& vec : VEC)
+{
+    for(auto& val : vec)
+    {
+        std::cout << val << " ";
+    }
+    std::cout << std::endl;
+}
+
+bool belong(const P10& arr, const int len, int val)
+{
+    for(int i=0; i<len; ++i)
+    {
+        if(arr[i] == val)
+        {
+            return true;
+        }
+    }
+
+    return false;
+}
+
+template<typename TYP1, typename TYP2>
+bool AllElementsIn(const TYP1& arr1, const TYP2& arr2)
+{
+    //Use std::all_of to check that every element in arr1 exists in arr2
+    return std::all_of(arr1.begin(), arr1.end(), [&arr2](int elem){return std::find(arr2.begin(), arr2.end(), elem) != arr2.end();});
+}
+
+void generate_path(const int    start,
+                   const int    end,
+                   const int    mat[10][10],
+                   VEC2&        vec2,
+                   VEC3&        vec3,
+                   VEC4&        vec4,
+                   VEC5&        vec5,
+                   VEC6&        vec6,
+                   VEC7&        vec7,
+                   VEC8&        vec8,
+                   VEC9&        vec9,
+                   VEC10&       vec10)
+{
+    vec2.clear();
+    vec3.clear();
+    vec4.clear();
+    vec5.clear();
+    vec6.clear();
+    vec7.clear();
+    vec8.clear();
+    vec9.clear();
+    vec10.clear();
+
+    VEC10   vectmp0, vectmp1;
+    vectmp0.clear();
+    vectmp1.clear();
+    vectmp0.push_back({start});
+
+    //Generate VEC2
+    for(auto& vec : vectmp0)
+    {
+        int i = vec[0];
+        for(int j=0; j<10; ++j)
+        {
+            if(mat[i][j])
+            {
+                if(!belong(vec, 1, j))
+                {
+                    if(j == end)
+                    {
+                        vec2.push_back({i, j});
+                    }
+                    else
+                    {
+                        vectmp1.push_back({i, j});
+                    }
+                }
+            }
+        }
+    }
+    std::swap(vectmp0, vectmp1);
+    vectmp1.clear();
+    //SHOWVEC(vec2);
+
+    //Generate VEC3
+    for(auto& vec : vectmp0)
+    {
+        int i = vec[1];
+        for(int j=0; j<10; ++j)
+        {
+            if(mat[i][j])
+            {
+                if(!belong(vec, 2, j))
+                {
+                    if(j == end)
+                    {
+                        vec3.push_back({vec[0], i, j});
+                    }
+                    else
+                    {
+                        vectmp1.push_back({vec[0], i, j});
+                    }
+                }
+            }
+        }
+    }
+    std::swap(vectmp0, vectmp1);
+    vectmp1.clear();
+    //SHOWVEC(vec3);
+
+    //Generate VEC4
+    for(auto& vec : vectmp0)
+    {
+        int i = vec[2];
+        for(int j=0; j<10; ++j)
+        {
+            if(mat[i][j])
+            {
+                if(!belong(vec, 3, j))
+                {
+                    if(j == end)
+                    {
+                        vec4.push_back({vec[0], vec[1], i, j});
+                    }
+                    else
+                    {
+                        vectmp1.push_back({vec[0], vec[1], i, j});
+                    }
+                }
+            }
+        }
+    }
+    std::swap(vectmp0, vectmp1);
+    vectmp1.clear();
+    //SHOWVEC(vec4);
+
+    //Generate VEC5
+    for(auto& vec : vectmp0)
+    {
+        int i = vec[3];
+        for(int j=0; j<10; ++j)
+        {
+            if(mat[i][j])
+            {
+                if(!belong(vec, 4, j))
+                {
+                    if(j == end)
+                    {
+                        vec5.push_back({vec[0], vec[1], vec[2], i, j});
+                    }
+                    else
+                    {
+                        vectmp1.push_back({vec[0], vec[1], vec[2], i, j});
+                    }
+                }
+            }
+        }
+    }
+    std::swap(vectmp0, vectmp1);
+    vectmp1.clear();
+    //SHOWVEC(vec5);
+
+    //Generate VEC6
+    for(auto& vec : vectmp0)
+    {
+        int i = vec[4];
+        for(int j=0; j<10; ++j)
+        {
+            if(mat[i][j])
+            {
+                if(!belong(vec, 5, j))
+                {
+                    if(j == end)
+                    {
+                        vec6.push_back({vec[0], vec[1], vec[2], vec[3], i, j});
+                    }
+                    else
+                    {
+                        vectmp1.push_back({vec[0], vec[1], vec[2], vec[3], i, j});
+                    }
+                }
+            }
+        }
+    }
+    std::swap(vectmp0, vectmp1);
+    vectmp1.clear();
+    //SHOWVEC(vec6);
+
+    //Generate VEC7
+    for(auto& vec : vectmp0)
+    {
+        int i = vec[5];
+        for(int j=0; j<10; ++j)
+        {
+            if(mat[i][j])
+            {
+                if(!belong(vec, 6, j))
+                {
+                    if(j == end)
+                    {
+                        vec7.push_back({vec[0], vec[1], vec[2], vec[3], vec[4], i, j});
+                    }
+                    else
+                    {
+                        vectmp1.push_back({vec[0], vec[1], vec[2], vec[3], vec[4], i, j});
+                    }
+                }
+            }
+        }
+    }
+    std::swap(vectmp0, vectmp1);
+    vectmp1.clear();
+    //SHOWVEC(vec7);
+
+    //Generate VEC8
+    for(auto& vec : vectmp0)
+    {
+        int i = vec[6];
+        for(int j=0; j<10; ++j)
+        {
+            if(mat[i][j])
+            {
+                if(!belong(vec, 7, j))
+                {
+                    if(j == end)
+                    {
+                        vec8.push_back({vec[0], vec[1], vec[2], vec[3], vec[4], vec[5], i, j});
+                    }
+                    else
+                    {
+                        vectmp1.push_back({vec[0], vec[1], vec[2], vec[3], vec[4], vec[5], i, j});
+                    }
+                }
+            }
+        }
+    }
+    std::swap(vectmp0, vectmp1);
+    vectmp1.clear();
+    //SHOWVEC(vec8);
+
+    //Generate VEC9
+    for(auto& vec : vectmp0)
+    {
+        int i = vec[7];
+        for(int j=0; j<10; ++j)
+        {
+            if(mat[i][j])
+            {
+                if(!belong(vec, 8, j))
+                {
+                    if(j == end)
+                    {
+                        vec9.push_back({vec[0], vec[1], vec[2], vec[3], vec[4], vec[5], vec[6], i, j});
+                    }
+                    else
+                    {
+                        vectmp1.push_back({vec[0], vec[1], vec[2], vec[3], vec[4], vec[5], vec[6], i, j});
+                    }
+                }
+            }
+        }
+    }
+    std::swap(vectmp0, vectmp1);
+    vectmp1.clear();
+    //SHOWVEC(vec9);
+
+    //Generate VEC10
+    for(auto& vec : vectmp0)
+    {
+        int i = vec[8];
+        for(int j=0; j<10; ++j)
+        {
+            if(mat[i][j])
+            {
+                if(!belong(vec, 9, j))
+                {
+                    if(j == end)
+                    {
+                        vec10.push_back({vec[0], vec[1], vec[2], vec[3], vec[4], vec[5], vec[6], vec[7], i, j});
+                    }
+                    else
+                    {
+                        vectmp1.push_back({vec[0], vec[1], vec[2], vec[3], vec[4], vec[5], vec[6], vec[7], i, j});
+                    }
+                }
+            }
+        }
+    }
+    std::swap(vectmp0, vectmp1);
+    vectmp1.clear();
+    //SHOWVEC(vec10);
+
+}
+
+bool check_path(const int gid,
+                const VEC2&    vec2,
+                const VEC3&    vec3,
+                const VEC4&    vec4,
+                const VEC5&    vec5,
+                const VEC6&    vec6,
+                const VEC7&    vec7,
+                const VEC8&    vec8,
+                const VEC9&    vec9,
+                const VEC10&   vec10)
+{
+    for(auto& path2 : vec2)
+    {
+        for(auto& path3 : vec3)
+        {
+            if(AllElementsIn<P2, P3>(path2, path3))
+            {
+                for(auto& path4 : vec4)
+                {
+                    if(AllElementsIn<P3, P4>(path3, path4))
+                    {
+                        for(auto& path5 : vec5)
+                        {
+                            if(AllElementsIn<P4, P5>(path4, path5))
+                            {
+                                for(auto& path6 : vec6)
+                                {
+                                    if(AllElementsIn<P5, P6>(path5, path6))
+                                    {
+                                        for(auto& path7 : vec7)
+                                        {
+                                            if(AllElementsIn<P6, P7>(path6, path7))
+                                            {
+                                                for(auto& path8 : vec8)
+                                                {
+                                                    if(AllElementsIn<P7, P8>(path7, path8))
+                                                    {
+                                                        for(auto& path9 : vec9)
+                                                        {
+                                                            if(AllElementsIn<P8, P9>(path8, path9))
+                                                            {
+                                                                for(auto& path10 : vec10)
+                                                                {
+                                                                    if(AllElementsIn<P9, P10>(path9, path10))
+                                                                    {
+                                                                        //SHOWPATH(path2);
+                                                                        //SHOWPATH(path3);
+                                                                        //SHOWPATH(path4);
+                                                                        //SHOWPATH(path5);
+                                                                        //SHOWPATH(path6);
+                                                                        //SHOWPATH(path7);
+                                                                        //SHOWPATH(path8);
+                                                                        //SHOWPATH(path9);
+                                                                        //SHOWPATH(path10);
+                                                                        return true;
+                                                                    }
+                                                                }
+                                                            }
+                                                        }
+                                                    }
+                                                }
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    return false;
+}
+
+int main()
+{
+    //Variable assignment
+    std::fstream     fstr;
+    std::string      line;
+    std::string      lines[379];
+    //There are 379 rows of data that fit the definition by Matlab
+    int              id = 0;
+    bool             flag = true;
+    VEC2             vec2;
+    VEC3             vec3;
+    VEC4             vec4;
+    VEC5             vec5;
+    VEC6             vec6;
+    VEC7             vec7;
+    VEC8             vec8;
+    VEC9             vec9;
+    VEC10            vec10;
+
+    //Read file
+    fstr.open("/home/CUDA/data.txt", std::ios_base::in);
+    while(std::getline(fstr, line))
+    {
+        lines[id] = line;
+        ++id;
+    }
+    fstr.close();
+
+    for(int i=0; i<379; ++i)
+    {
+        line = lines[i];
+
+        //Generating matrix
+        int mat[10][10] = {0};
+        for(int k=0; k<line.length(); ++k)
+        {
+             int r = std::floor((19 - std::sqrt(361 - 8 * k)) / 2);
+             int c =k - (20 - r - 1) * r / 2 + r + 1;
+             mat[r][c] = line[k] - '0';
+             mat[c][r] = 1 - mat[r][c];
+        }
+        //SHOWGRAPH
+
+        //Given s, t begins to proceed
+        for(int start=0; start<10; ++start)
+        {
+            for(int end=0; end<10; ++end)
+            {
+                if(mat[start][end]) //There is an edge between two vertices
+                {
+                    //Generation path
+                    generate_path(start, end, mat, vec2, vec3, vec4, vec5, vec6, vec7, vec8, vec9, vec10);
+                    //SHOWVEC(vec3);
+
+                    //Check path
+                    flag = check_path(i, vec2, vec3, vec4, vec5, vec6, vec7, vec8, vec9, vec10);
+                    if(flag)
+                    {
+                        std::cout << "graph " << i << ", start= " << start << ", end = " << end << " is ok!\n";
+                    }
+                    else
+                    {
+                        std::cout << "graph " << i << ", start= " << start << ", end = " << end << " not ok: \n";
+                        SHOWGRAPH;
+                        break;
+                    }
+                }
+            }
+
+            if(!flag)
+            {
+                break;
+            }
+        }
+    }
+
+    return 0;
+}

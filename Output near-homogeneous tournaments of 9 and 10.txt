@@ -1,0 +1,44 @@
+clear all;
+clc;
+t=2; %n=4t+1 or n=4t+2
+nrow = 10; % When the number of vertices is 9, nrow=9
+
+% Read file
+file = fopen("C:\Users\DELL\Desktop\data.txt");
+data = textscan(file, '%s', 'Delimiter', '\n');
+fclose(file);
+lines = data{1};
+
+result=[];
+for gid = 1 : length(lines)
+    % Generate adjacency matrices based on the data for each row
+    line = lines{gid};
+    mat = zeros(nrow);
+    for k = 1 : length(line)
+        r = ceil(((2 * nrow - 1) - sqrt((2 * nrow - 1)^2 - 8 * k)) / 2);
+        c =k - (2 * nrow - r) * (r - 1) / 2 + r;
+        mat(r, c) = str2double(line(k));
+        mat(c, r) = 1 - mat(r, c);
+    end
+
+    % Determine which graphs fit the definition
+    breakflag = 0;
+    for i = 1:nrow
+        for j = 1:nrow
+            if(mat(i,j) == 1)
+                tmpvec = transpose(mat(:,i)) + mat(j,:);
+                if(sum(tmpvec==2) < t || sum(tmpvec==2) > t+1)
+                    breakflag = 1;
+                    break;
+                end
+            end
+        end
+        if breakflag == 1
+            break;
+        end
+    end
+
+    if breakflag == 0
+       result = [result; line]; % Record data that matches the definition
+    end
+end
